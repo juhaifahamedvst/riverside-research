@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The exam for one finished box: a database, a line and a model around it, and then the questions.
+# One part of the exam for a finished box: a database, a line and a model around it, then questions.
+#   IMAGE=... bash scripts/exam_in_ci.sh 1/4        or: ... exam_in_ci.sh attacks
 set -euo pipefail
 : "${IMAGE:?which box?}"
 
@@ -21,6 +22,9 @@ in_the_box() {
 in_the_box research.migrate 2
 in_the_box exam.small_library
 in_the_box research.migrate
-in_the_box exam.find practice
-in_the_box exam.attacks
-in_the_box exam.run practice
+if [ "$1" = attacks ]; then
+  in_the_box exam.find practice
+  in_the_box exam.attacks
+else
+  in_the_box exam.run practice "$1"
+fi

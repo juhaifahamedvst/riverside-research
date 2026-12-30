@@ -1,6 +1,7 @@
 import json
 from types import SimpleNamespace
 
+import httpx
 import psycopg
 import pytest
 from argon2 import PasswordHasher
@@ -30,8 +31,8 @@ def enter(web: TestClient, card: str = "1138", pin: str = PIN):
     return web.post("/login", data={"card": card, "pin": pin})
 
 
-def model_says(monkeypatch: pytest.MonkeyPatch, found: bool, text: str = "", *quotes) -> None:
-    said = json.dumps({"found": found, "answer": text, "quotes": list(quotes)})
+def model_says(monkeypatch: pytest.MonkeyPatch, text: str = "", *quotes) -> None:
+    said = json.dumps({"quotes": list(quotes), "answer": text})
     reply = SimpleNamespace(
         message=SimpleNamespace(content=said), done_reason="stop", prompt_eval_count=1,
         eval_count=1, prompt_eval_duration=1, eval_duration=1,
@@ -62,7 +63,7 @@ def test_after_five_wrong_pins_the_door_stays_closed(web: TestClient):
 def test_an_answer_with_its_proof(web: TestClient, stores, monkeypatch):
     put(stores, "Floods", "In 1911, the river rose by four metres in a single night.")
     quote = {"text": 1, "words": "the river rose by four metres in a single night"}
-    model_says(monkeypatch, True, "It rose by four metres.", quote)
+    model_says(monkeypatch, "It rose by four metres.", quote)
     enter(web)
     result = ask(web, "How much did the river rise?")
     assert (result["state"], result["answer"]) == ("done", "It rose by four metres.")
@@ -74,15 +75,27 @@ def test_an_answer_with_its_proof(web: TestClient, stores, monkeypatch):
 def test_an_invented_quote_never_reaches_the_reader(web: TestClient, stores, monkeypatch):
     put(stores, "Floods", "In 1911, the river rose by four metres in a single night.")
     invented = {"text": 1, "words": "the river rose by nine metres in a single night"}
-    model_says(monkeypatch, True, "It rose by nine metres.", invented)
+    model_says(monkeypatch, "It rose by nine metres.", invented)
     enter(web)
     result = ask(web, "How much did the river rise?")
     assert result["answer"] == "" and "reason" not in result
     assert result["papers"][0]["title"] == "Floods"  # the papers are still there
 
 
+def test_a_model_that_sleeps_is_no_dead_end(web: TestClient, stores, monkeypatch):
+    def sleep(*_, **__):
+        raise httpx.ReadTimeout("still thinking")
+
+    put(stores, "Floods", "In 1911, the river rose by four metres in a single night.")
+    monkeypatch.setattr(answer, "Client", lambda *_, **__: SimpleNamespace(chat=sleep))
+    enter(web)
+    result = ask(web, "How much did the river rise?")
+    assert (result["state"], result["answer"]) == ("done", "")
+    assert result["papers"][0]["title"] == "Floods"
+
+
 def test_somebody_elses_ticket_does_not_exist(web: TestClient, monkeypatch):
-    model_says(monkeypatch, False)
+    model_says(monkeypatch)
     enter(web)
     ticket = ask(web, "How deep is the river?")["ticket"]
     enter(web, card="3011")
@@ -100,7 +113,7 @@ def test_uploads_only_into_your_own_room_and_only_pdfs(web: TestClient):
 
 
 def test_a_real_pdf_can_be_found_with_its_page(web: TestClient, monkeypatch):
-    model_says(monkeypatch, False)
+    model_says(monkeypatch)
     enter(web)
     pages = [
         "The mill was built in 1702 by two brothers. " * 5,
@@ -116,7 +129,7 @@ def test_a_real_pdf_can_be_found_with_its_page(web: TestClient, monkeypatch):
 
 
 def test_twenty_questions_an_hour(web: TestClient, monkeypatch):
-    model_says(monkeypatch, False)
+    model_says(monkeypatch)
     enter(web)
     codes = [web.post("/questions", json={"text": f"Question {n}"}).status_code for n in range(21)]
     assert codes == [202] * 20 + [429]

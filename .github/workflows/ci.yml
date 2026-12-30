@@ -68,11 +68,38 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  exam: # the real model answers real questions. Below the mark, no release
+  exam: # the real model answers real questions, on five computers side by side
     if: github.event_name == 'push'
     needs: box
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 40
+    permissions: { contents: read, packages: read }
+    strategy:
+      fail-fast: false # I want to see all the mistakes, not only the first one
+      matrix:
+        part: ["1/4", "2/4", "3/4", "4/4", attacks]
+    env:
+      IMAGE: ${{ needs.box.outputs.image }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: bash scripts/exam_in_ci.sh "$PART"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exam-${{ strategy.job-index }}
+          path: exam-result/
+
+  gate: # counts the marks of all parts. Below the line, this box stays at home
+    needs: [box, exam]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions: { contents: read, packages: read }
     env:
       IMAGE: ${{ needs.box.outputs.image }}
@@ -84,7 +111,8 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - run: bash scripts/exam_in_ci.sh
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: exam, path: exam-result/ }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: exam-result }
+      - run: >-
+          docker run --rm -v "$PWD/exam:/app/exam:ro" -v "$PWD/exam-result:/app/traces:ro"
+          "$IMAGE" python -m exam.gate practice
