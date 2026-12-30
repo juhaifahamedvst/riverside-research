@@ -9,4 +9,4 @@ Status: accepted, 11 January 2028
 **What we didn't choose.** A database only for vectors, such as Qdrant. It's quicker with a hundred million pieces. We've got
 50,000. We'd have to keep two stores equal, and to check the rights in two places.
 
-**What we pay for it.** The index must fit into memory. If we ever pass a few million pieces, we'll look at this page again.
+**What we pay for it.** The search reads all pieces, each time (see 4). If we ever pass a few hundred thousand, we'll look at this page again.

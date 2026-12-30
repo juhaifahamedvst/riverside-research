@@ -7,7 +7,7 @@ services:
     environment: { POSTGRES_PASSWORD: "${OWNER_PASSWORD}", POSTGRES_DB: research }
     ports: ["127.0.0.1:5486:5432"]
     volumes: ["papers:/var/lib/postgresql"]
-    shm_size: 1g # building the search index needs it
+    shm_size: 1g # only scripts/try_index.py needs so much
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "research"]
       interval: 2s

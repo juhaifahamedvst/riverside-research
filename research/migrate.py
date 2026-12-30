@@ -1,10 +1,8 @@
 """Bring the database up to date: run each numbered file in migrations/ once, in order.
 
-uv run python -m research.migrate          all of them
-uv run python -m research.migrate 3        only up to number 3: before the first big load
+uv run python -m research.migrate
 """
 
-import sys
 from pathlib import Path
 
 import psycopg
@@ -15,7 +13,7 @@ from research.settings import settings
 FOLDER = Path("migrations")
 
 
-def migrate(address: str, last: int = 999) -> list[str]:
+def migrate(address: str) -> list[str]:
     done = []
     with psycopg.connect(address) as db:
         db.execute("SELECT pg_advisory_xact_lock(86)")  # two servers starting at once: one waits
@@ -27,7 +25,7 @@ def migrate(address: str, last: int = 999) -> list[str]:
         db.execute("CREATE TABLE IF NOT EXISTS migrations (name text PRIMARY KEY)")
         before = {name for (name,) in db.execute("SELECT name FROM migrations")}
         for file in sorted(FOLDER.glob("*.sql")):
-            if file.name in before or int(file.name[:3]) > last:
+            if file.name in before:
                 continue
             db.execute(file.read_text(encoding="utf-8"))
             db.execute("INSERT INTO migrations VALUES (%s)", (file.name,))
@@ -36,5 +34,5 @@ def migrate(address: str, last: int = 999) -> list[str]:
 
 
 if __name__ == "__main__":
-    names = migrate(settings().database("owner"), int(sys.argv[1]) if sys.argv[1:] else 999)
+    names = migrate(settings().database("owner"))
     print("done:", ", ".join(names) or "nothing, it's up to date")

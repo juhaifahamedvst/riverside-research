@@ -21,7 +21,6 @@ services:
     environment: { POSTGRES_PASSWORD: "${OWNER_PASSWORD}", POSTGRES_DB: research }
     volumes: ["papers:/var/lib/postgresql"]
     networks: [inside]
-    shm_size: 1g
     stop_grace_period: 60s
     restart: unless-stopped
     healthcheck:

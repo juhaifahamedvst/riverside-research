@@ -27,9 +27,8 @@ You need Docker, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.co
 uv sync
 uv run python scripts/make_env.py
 docker compose up -d --wait
-uv run python -m research.migrate 3
-uv run python -m exam.small_library
 uv run python -m research.migrate
+uv run python -m exam.small_library
 uv run python -m research.answer "How much cooler is it inside a city forest?"
 ```
 
@@ -40,7 +39,7 @@ For a real server: `compose.prod.yaml` and `scripts/deploy.py`. If something is 
 
 [The plan on one page](docs/design.md) · [One database](docs/adr/0001-one-database.md) ·
 [Tickets, not streaming](docs/adr/0002-tickets.md) · [A small embedding model](docs/adr/0003-small-embedding-model.md) ·
-[Model card](docs/model-card.md)
+[No index for the vectors](docs/adr/0004-no-index.md) · [Model card](docs/model-card.md)
 
 ## Still open
 

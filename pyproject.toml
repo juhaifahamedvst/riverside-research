@@ -11,6 +11,7 @@ dependencies = [
     "fastapi>=0.170.8",
     "httpx>=0.29.0",
     "huggingface-hub>=2.9.0",
+    "numpy>=2.6.0",
     "ollama>=0.6.5",
     "onnxruntime>=1.32.0",
     "opentelemetry-exporter-otlp-proto-http>=1.46.2",
@@ -28,7 +29,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "fakeredis>=2.42.1",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
@@ -44,7 +44,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S"]  # "S" looks for security mistakes
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
 "exam/*" = ["S"]
-"scripts/*" = ["S603"]  # they start docker, with words that we wrote ourselves
+"scripts/*" = ["S603", "S608"]  # docker and SQL, with words that we wrote ourselves
 "research/*" = ["S101"]  # an assert that helps the type checker
 
 [tool.mypy]

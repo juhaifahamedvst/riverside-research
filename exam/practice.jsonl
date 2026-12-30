@@ -11,7 +11,7 @@
 {"id": "P11", "kind": "ar", "question": "ما أكبر قطاع مسبب لانبعاثات الكربون في مصر؟", "paper": "bad2fc11f2404aa58e6809a9d5b20f14", "facts": ["الطاقة"]}
 {"id": "P12", "kind": "ar", "question": "كم جهة تراقب المكتبات المدرسية في مصر؟", "paper": "0574366ac8934d31b9fb1fca061f8673", "facts": ["16"]}
 {"id": "P13", "kind": "ar", "question": "ما هي أكثر المحافظات المصرية التي لديها فائض من الأسماك؟", "paper": "ce2ce90a0b5f4701ba45134b95ca263b", "facts": ["كفر الشيخ"]}
-{"id": "P14", "kind": "ar", "question": "كيف يؤثر ارتفاع الحرارة على بنجر السكر في الفيوم؟", "paper": "a936f63457ea49db89fcb6a999ecac43", "facts": ["152", "زيادة"]}
+{"id": "P14", "kind": "ar", "question": "كيف يؤثر ارتفاع الحرارة على بنجر السكر في الفيوم؟", "paper": "a936f63457ea49db89fcb6a999ecac43", "facts": ["152", "زيادة", "يزيد"]}
 {"id": "P15", "kind": "ar>en", "question": "ما الفرق في درجة الحرارة بين مركز مدينة بلغراد والمطار؟", "paper": "4e1915b5b7bc454aad37a31f063202c1", "facts": ["0.7"]}
 {"id": "P16", "kind": "ar>en", "question": "كم سنتيمترا من الثلج يتساقط في جبال ما قبل البرانس الشرقية؟", "paper": "034b86652c4f44bf96dad6e128051a5d", "facts": ["205", "258"]}
 {"id": "P17", "kind": "en>ar", "question": "How fast is the maximum temperature rising in Aswan?", "paper": "23587d50be304eafb45d23300a8a7367", "facts": ["0.52"]}

@@ -26,13 +26,12 @@ def left(db: psycopg.Connection) -> int:
 
 
 def test_the_first_day_in_its_real_order():
-    """First the tables, then the papers, and the search index only at the end."""
+    """An empty database, the tables, the papers. And then everything once more."""
     owner = empty_database("research_first_day")
-    assert migrate(owner, last=3)[-1] == "003_rare_words.sql"
+    assert migrate(owner)[0] == "001_papers.sql"
     with psycopg.connect(owner, autocommit=True) as db:
-        load.load(db, papers(5))
+        assert load.load(db, papers(5))["new"] == 5
         load.count_words(db)
-    assert migrate(owner) == ["004_search_index.sql"]
     assert migrate(owner) == []
 
 
