@@ -28,10 +28,10 @@ def main(name: str) -> None:
                 first = [r["id"] for r in db.execute(sql, asked)][:BEST]
                 hits[one.kind][way].append(bool(pieces & set(first)))
             both = [found.paper for found in search(db, one.question)]
-            hits[one.kind]["both"].append(row["id"] in both)
+            hits[one.kind]["the five"].append(row["id"] in both)
             if row["id"] not in both:
                 print(f"  {one.id} missed: {one.question}")
-    print(f"{'':7}{'meaning':>9}{'words':>9}{'both':>9}")
+    print(f"{'':7}{'meaning':>9}{'words':>9}{'the five':>9}")
     for kind, ways in hits.items():
         print(f"{kind:7}" + "".join(f"{sum(w):>6}/{len(w)}" for w in ways.values()))
 

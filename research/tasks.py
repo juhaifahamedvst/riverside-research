@@ -15,6 +15,7 @@ from pgvector import HalfVector
 from research import answer, uploads
 from research.db import pool
 from research.embed import NAME, embedder
+from research.load import count_words
 from research.settings import settings
 
 BATCH = 32  # pieces at a time: about four seconds of work. That's all a crash can cost
@@ -113,4 +114,6 @@ def tidy_up() -> None:
             "DELETE FROM questions WHERE asked < now() - make_interval(days => %s)",
             (settings().keep_days,),
         ).rowcount
-    log.info("%s old questions deleted", gone)
+    with pool("night").connection() as db:
+        count_words(db)
+    log.info("%s old questions deleted, and all words counted again", gone)

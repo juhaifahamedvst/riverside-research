@@ -32,8 +32,11 @@ def without_private(text: str) -> str:
 
 
 def plain(text: str) -> str:
-    """Only the letters and digits count: no capitals, no commas, no kind of quotation mark."""
-    return " ".join(re.findall(r"\w+", spell(text).casefold().translate(ARABIC_DIGITS)))
+    """Only letters and digits count: no capitals, no commas, no kind of quotation mark.
+
+    A number is a word of its own. In Arabic, "by 152" is often written as one word.
+    """
+    return " ".join(re.findall(r"\d+|[^\W\d]+", spell(text).casefold().translate(ARABIC_DIGITS)))
 
 
 def numbers(text: str) -> set[Decimal]:

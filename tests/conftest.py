@@ -64,18 +64,20 @@ def stores(fresh_database: str) -> Iterator[psycopg.Connection]:
         yield db
 
 
-def put(db: psycopg.Connection, title: str, text: str, room: str | None = None) -> int:
+def put(
+    db: psycopg.Connection, title: str, text: str, room: str | None = None, language: str = "en"
+) -> int:
     """One paper with one piece and its vector."""
     row = db.execute(
         "INSERT INTO papers (number, title, language, room, fingerprint)"
-        " VALUES (%s, %s, 'en', %s, '') RETURNING id",
-        (title, title, room),
+        " VALUES (%s, %s, %s, %s, '') RETURNING id",
+        (title, title, language, room),
     ).fetchone()
     assert row
     vector = PretendEmbedder().question(f"{title} {text}").tolist()
     db.execute(
         "INSERT INTO pieces (paper, part, room, language, body, embedding)"
-        " VALUES (%s, 1, %s, 'en', %s, %s::real[]::halfvec)",
-        (row[0], room, f"{title}\n{text}", vector),
+        " VALUES (%s, 1, %s, %s, %s, %s::real[]::halfvec)",
+        (row[0], room, language, f"{title}\n{text}", vector),
     )
     return int(row[0])

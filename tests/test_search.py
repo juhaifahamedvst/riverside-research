@@ -2,22 +2,43 @@ import psycopg
 import pytest
 
 from research.db import pool
-from research.search import any_word, as_reader, search, together
+from research.load import count_words
+from research.search import BY_WORDS, as_reader, ask_for, search, together
 from tests.conftest import put
 
 
 def test_good_in_both_lists_beats_first_in_one():
-    assert together([[1, 2, 3], [9, 2, 8]], best=2) == [2, 1]
-
-
-def test_any_word():
-    assert any_word("Do bees like (blue) flowers?") == "Do or bees or like or blue or flowers"
+    assert together([[1, 2, 3], [9, 2, 8]])[:2] == [2, 1]
 
 
 def seen(question: str, rooms: list[str]) -> list[str]:
     with pool("helper").connection() as db:
         as_reader(db, rooms)
         return [paper.title for paper in search(db, question)]
+
+
+@pytest.mark.stores
+def test_a_rare_word_counts_more_than_two_common_ones(stores: psycopg.Connection):
+    for number in range(8):
+        put(stores, f"City {number}", "Streets and trees in a big city with many streets.")
+    right = put(stores, "A bridge", "In Lillehammer, an old bridge is for bicycles now.")
+    count_words(stores)
+    asked = ask_for("What about the streets of the city of Lillehammer?")
+    with pool("helper").connection() as db:
+        as_reader(db, [])
+        first = db.execute(BY_WORDS, asked).fetchall()[0]["id"]
+    row = stores.execute("SELECT paper FROM pieces WHERE id = %s", (first,)).fetchone()
+    assert row == (right,)
+
+
+@pytest.mark.stores
+def test_the_last_place_belongs_to_the_other_language(stores: psycopg.Connection):
+    for number in range(8):
+        put(stores, f"Heat {number}", "The temperature in Aswan is rising fast.")
+    put(stores, "حرارة", "درجات الحرارة في أسوان", language="ar")
+    found = seen("How fast is the temperature rising in Aswan?", [])
+    assert len(found) == 5
+    assert found[-1] == "حرارة"
 
 
 @pytest.mark.stores

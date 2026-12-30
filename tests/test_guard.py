@@ -2,7 +2,7 @@ from decimal import Decimal as D
 
 import pytest
 
-from research.guard import numbers, problem, pseudonym, without_private
+from research.guard import numbers, plain, problem, pseudonym, without_private
 
 TEXTS = [
     "City forest\nInside the forest it was 30.2 degrees, and around it 31.8 degrees at noon.",
@@ -35,6 +35,10 @@ def test_capitals_and_commas_in_a_quote_do_not_matter():
 )
 def test_these_stay_inside(answer, quotes, why):
     assert why in problem(ASKED, answer, quotes, TEXTS)
+
+
+def test_a_number_may_be_glued_to_a_word():
+    assert plain("زادت بـ152 كجم") == plain("زادت ب 152 كجم")
 
 
 def test_a_difference_between_two_quoted_numbers_is_proved():

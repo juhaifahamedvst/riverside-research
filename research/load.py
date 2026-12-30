@@ -36,6 +36,11 @@ INSERT INTO pieces (paper, part, language, body)
 SELECT one.id, part, %(language)s, body
 FROM one, unnest(%(bodies)s::text[]) WITH ORDINALITY AS cut (body, part)"""
 
+COUNT = """
+INSERT INTO word_counts
+SELECT spoken, word, ndoc FROM unnest(ARRAY['en', 'ar']) AS spoken, ts_stat(
+    format('SELECT words FROM pieces WHERE room IS NULL AND language = %L', spoken))"""
+
 
 def fingerprint(paper: Paper) -> str:
     return hashlib.sha256(f"{paper['title']}\n{paper['summary']}".encode()).hexdigest()
@@ -72,6 +77,13 @@ def pick(folder: Path, wanted: int) -> list[Paper]:
     return order[:wanted]
 
 
+def count_words(db: psycopg.Connection[Any]) -> None:
+    """In how many pieces does each word stand? The search asks for that (004_rare_words.sql)."""
+    with db.transaction():
+        db.execute("DELETE FROM word_counts")
+        db.execute(COUNT)
+
+
 def load(db: psycopg.Connection, papers: list[Paper]) -> dict[str, int]:
     known: dict[str, str] = dict(db.execute("SELECT number, fingerprint FROM papers").fetchall())
     fresh = [paper for paper in papers if known.get(paper["number"]) != fingerprint(paper)]
@@ -88,5 +100,6 @@ def load(db: psycopg.Connection, papers: list[Paper]) -> dict[str, int]:
 if __name__ == "__main__":
     with psycopg.connect(settings().database("night"), autocommit=True) as db:
         print("", load(db, pick(Path("data"), int(sys.argv[1]))))
+        count_words(db)
         left = db.execute("SELECT count(*) FROM pieces WHERE embedding IS NULL").fetchone()
         print("pieces that wait for the night shift:", left and left[0])

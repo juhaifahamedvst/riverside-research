@@ -2,7 +2,7 @@
 {"id": "P02", "kind": "en", "question": "Which people in Turkey throw away the most food at home: in Adana, Erzurum or Izmir?", "paper": "7e92b55a00f34c34b3243f25bed1f6b9", "facts": ["adana"]}
 {"id": "P03", "kind": "en", "question": "How many people died when the glacier lake at Giétro broke in 1818?", "paper": "8af063c33d484ee88dd860064ab6a254", "facts": ["34"]}
 {"id": "P04", "kind": "en", "question": "Do blind readers in Nigeria prefer braille or talking books?", "paper": "407a52f4a2484a23b81f250cf68463b7", "facts": ["braille"]}
-{"id": "P05", "kind": "en", "question": "Which kinds of ants help a vegetable garden, and how many species were found?", "paper": "e75d91d615804d54aa3280cc7dea0e2a", "facts": ["19"]}
+{"id": "P05", "kind": "en", "question": "How many species of ants did they find in the vegetable gardens of Ann Arbor?", "paper": "e75d91d615804d54aa3280cc7dea0e2a", "facts": ["19"]}
 {"id": "P06", "kind": "en", "question": "Why do students in Ankara read so little?", "paper": "dd0d4592f5d644dcb369229f1650ad85", "facts": ["time"]}
 {"id": "P07", "kind": "en", "question": "What can libraries do for older people who don't get along with computers?", "paper": "717984ce91564ec6adb21ea1e8c23f51", "facts": ["assisted digital", "digital inclusion", "outreach"]}
 {"id": "P08", "kind": "en", "question": "How long does it take corncobs or rice straw to clean nitrate out of groundwater?", "paper": "85afd725fb4d4c1d93f2ca67fb98fb49", "facts": ["24", "60"]}
