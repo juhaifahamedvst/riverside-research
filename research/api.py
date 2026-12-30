@@ -141,7 +141,10 @@ def get_answer(ticket: str, who: Me) -> dict[str, Any]:
     if row["state"] == "waiting":
         return {"state": "lost" if row["old"] else "waiting", "before_you": redis.llen("people")}
     answer = row["answer"] or {}
-    return {"state": row["state"], **{k: v for k, v in answer.items() if k != "reason"}}
+    return {
+        "state": row["state"],
+        **{k: v for k, v in answer.items() if k not in ("reason", "raw")},
+    }
 
 
 @app.post("/papers", status_code=202)

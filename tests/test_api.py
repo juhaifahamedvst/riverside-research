@@ -32,7 +32,7 @@ def enter(web: TestClient, card: str = "1138", pin: str = PIN):
 
 
 def model_says(monkeypatch: pytest.MonkeyPatch, text: str = "", *quotes) -> None:
-    said = json.dumps({"quotes": list(quotes), "answer": text})
+    said = json.dumps({"proof": list(quotes), "reply": text})
     reply = SimpleNamespace(
         message=SimpleNamespace(content=said), done_reason="stop", prompt_eval_count=1,
         eval_count=1, prompt_eval_duration=1, eval_duration=1,
@@ -62,7 +62,7 @@ def test_after_five_wrong_pins_the_door_stays_closed(web: TestClient):
 
 def test_an_answer_with_its_proof(web: TestClient, stores, monkeypatch):
     put(stores, "Floods", "In 1911, the river rose by four metres in a single night.")
-    quote = {"text": 1, "words": "the river rose by four metres in a single night"}
+    quote = {"source": 1, "words": "the river rose by four metres in a single night"}
     model_says(monkeypatch, "It rose by four metres.", quote)
     enter(web)
     result = ask(web, "How much did the river rise?")
@@ -74,11 +74,11 @@ def test_an_answer_with_its_proof(web: TestClient, stores, monkeypatch):
 
 def test_an_invented_quote_never_reaches_the_reader(web: TestClient, stores, monkeypatch):
     put(stores, "Floods", "In 1911, the river rose by four metres in a single night.")
-    invented = {"text": 1, "words": "the river rose by nine metres in a single night"}
+    invented = {"source": 1, "words": "the river rose by nine metres in a single night"}
     model_says(monkeypatch, "It rose by nine metres.", invented)
     enter(web)
     result = ask(web, "How much did the river rise?")
-    assert result["answer"] == "" and "reason" not in result
+    assert result["answer"] == "" and not {"reason", "raw"} & result.keys()
     assert result["papers"][0]["title"] == "Floods"  # the papers are still there
 
 

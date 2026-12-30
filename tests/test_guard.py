@@ -1,6 +1,8 @@
+from decimal import Decimal as D
+
 import pytest
 
-from research.guard import problem, pseudonym, without_private
+from research.guard import numbers, problem, pseudonym, without_private
 
 TEXTS = [
     "City forest\nInside the forest it was 30.2 degrees, and around it 31.8 degrees at noon.",
@@ -24,7 +26,7 @@ def test_capitals_and_commas_in_a_quote_do_not_matter():
     [
         ("It was warm in the forest.", [], "no quote"),
         ("It was warm in there.", [(3, "Inside the forest it was")], "there's no source 3"),
-        ("It was warm in there.", [(1, "in the forest")], "a quote that's too short"),
+        ("It was warm in there.", [(1, "the forest")], "a quote that's too short"),
         ("It was cold in there.", [(1, "it was freezing cold in there")], "isn't in source 1"),
         ("It was 25 degrees in there.", [QUOTE], "a number without a proof: 25"),
         ("It was 30.2. See www.trees.test for the rest.", [QUOTE], "an address"),
@@ -33,6 +35,21 @@ def test_capitals_and_commas_in_a_quote_do_not_matter():
 )
 def test_these_stay_inside(answer, quotes, why):
     assert why in problem(ASKED, answer, quotes, TEXTS)
+
+
+def test_a_difference_between_two_quoted_numbers_is_proved():
+    both = [QUOTE, (1, "and around it 31.8 degrees")]
+    assert problem(ASKED, "It was 1.6 degrees cooler in the forest.", both, TEXTS) == ""
+    assert "1.7" in problem(ASKED, "It was 1.7 degrees cooler in the forest.", both, TEXTS)
+
+
+def test_numbers_from_all_over_the_world():
+    assert numbers("30,000 tons, 0,7 degrees, ٣٫٥ and 12.50") == {
+        30000,
+        D("0.7"),
+        D("3.5"),
+        D("12.5"),
+    }
 
 
 def test_arabic_digits_count_as_numbers():

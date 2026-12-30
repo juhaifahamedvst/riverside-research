@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch: # take the exam with a branch, before the merge
 
 permissions: {}
 
@@ -52,7 +53,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - if: github.event_name == 'push'
+      - if: github.event_name != 'pull_request'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -62,14 +63,14 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: ${{ github.event_name == 'push' }}
+          push: ${{ github.event_name != 'pull_request' }}
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
           build-args: VERSION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  exam: # the real model answers real questions, on five computers side by side
-    if: github.event_name == 'push'
+  exam: # the real model answers real questions, on nine computers side by side
+    if: github.event_name != 'pull_request'
     needs: box
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -77,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false # I want to see all the mistakes, not only the first one
       matrix:
-        part: ["1/4", "2/4", "3/4", "4/4", attacks]
+        part: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8, attacks]
     env:
       IMAGE: ${{ needs.box.outputs.image }}
       PART: ${{ matrix.part }}

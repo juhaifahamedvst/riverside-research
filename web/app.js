@@ -40,7 +40,7 @@ function show(result) {
     add(box, "p", result.answer, { className: "words", dir: "auto" });
     for (const quote of result.quotes) {
       const line = add(box, "blockquote", quote.words, { dir: "auto" });
-      add(line, "a", `[${quote.text}]`, { href: `#paper${quote.text}` });
+      add(line, "a", `[${quote.source}]`, { href: `#paper${quote.source}` });
     }
   } else {
     add(box, "p", "I found no answer that I can prove. But these papers come closest:", { className: "words" });

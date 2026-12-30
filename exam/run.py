@@ -47,7 +47,7 @@ def main(name: str, which: str = "") -> None:
                 "mark": mark,
                 "question": one.question,
             }
-            row |= {key: result[key] for key in ("answer", "quotes", "reason", "seconds")}
+            row |= {key: result[key] for key in ("answer", "quotes", "reason", "raw", "seconds")}
             row["papers"] = [paper["title"] for paper in result["papers"]]
             print(json.dumps(row, ensure_ascii=False), file=out, flush=True)  # a crash costs one
             print(f"{one.id} {one.kind:6}{mark:16}{result['seconds']:4.0f} s  {result['reason']}")

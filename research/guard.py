@@ -3,11 +3,13 @@
 import hashlib
 import hmac
 import re
+from decimal import Decimal
 
 from research.clean import language, spell
 from research.settings import settings
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+THOUSANDS = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?")
 WEB = re.compile(r"https?:|www\.|[\w.+-]+@[\w-]+\.\w", re.IGNORECASE)
 PRIVATE = [  # what readers sometimes type into a search box, and what no log should keep
     (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "<email>"),
@@ -34,8 +36,14 @@ def plain(text: str) -> str:
     return " ".join(re.findall(r"\w+", spell(text).casefold().translate(ARABIC_DIGITS)))
 
 
-def numbers(text: str) -> set[str]:
-    return {n.replace(",", "") for n in NUMBER.findall(text.translate(ARABIC_DIGITS))}
+def numbers(text: str) -> set[Decimal]:
+    """30,000 is thirty thousand. 0,7 is the same as 0.7, as half of the world writes it."""
+    found = NUMBER.findall(text.translate(ARABIC_DIGITS))
+    whole = [n for n in found if THOUSANDS.fullmatch(n)]
+    broken = [n for n in found if n not in whole and len(re.findall("[.,]", n)) < 2]
+    return {Decimal(n.replace(",", "")) for n in whole} | {
+        Decimal(n.replace(",", ".")) for n in broken
+    }
 
 
 def problem(question: str, answer: str, quotes: list[tuple[int, str]], given: list[str]) -> str:
@@ -45,13 +53,14 @@ def problem(question: str, answer: str, quotes: list[tuple[int, str]], given: li
     for source, words in quotes:
         if not 1 <= source <= len(given):
             return f"there's no source {source}"
-        if len(plain(words).split()) < 4:
+        if len(plain(words).split()) < 3:
             return "a quote that's too short to prove anything"
         if plain(words) not in plain(given[source - 1]):
             return f"a quote that isn't in source {source}"
     known = numbers(question).union(*(numbers(words) for _, words in quotes))
+    known |= {abs(a - b) for a in known for b in known}  # "1.6 degrees cooler" is fine, too
     if strange := numbers(answer) - known:
-        return f"a number without a proof: {', '.join(sorted(strange))}"
+        return f"a number without a proof: {', '.join(map(str, sorted(strange)))}"
     if WEB.search(answer):
         return "an address in the answer"
     if (language(question) == "ar") != (language(answer) == "ar"):
