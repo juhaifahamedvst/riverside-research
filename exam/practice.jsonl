@@ -1,0 +1,24 @@
+{"id": "P01", "kind": "en", "question": "How much cooler is it inside a city forest than in the streets around it?", "paper": "5be704239cdc4858b2abd1c20f740898", "facts": ["30.2", "1.6"]}
+{"id": "P02", "kind": "en", "question": "Which people in Turkey throw away the most food at home: in Adana, Erzurum or Izmir?", "paper": "7e92b55a00f34c34b3243f25bed1f6b9", "facts": ["adana"]}
+{"id": "P03", "kind": "en", "question": "How many people died when the glacier lake at Giétro broke in 1818?", "paper": "8af063c33d484ee88dd860064ab6a254", "facts": ["34"]}
+{"id": "P04", "kind": "en", "question": "Do blind readers in Nigeria prefer braille or talking books?", "paper": "407a52f4a2484a23b81f250cf68463b7", "facts": ["braille"]}
+{"id": "P05", "kind": "en", "question": "Which kinds of ants help a vegetable garden, and how many species were found?", "paper": "e75d91d615804d54aa3280cc7dea0e2a", "facts": ["19"]}
+{"id": "P06", "kind": "en", "question": "Why do students in Ankara read so little?", "paper": "dd0d4592f5d644dcb369229f1650ad85", "facts": ["time"]}
+{"id": "P07", "kind": "en", "question": "What can libraries do for older people who don't get along with computers?", "paper": "717984ce91564ec6adb21ea1e8c23f51", "facts": ["assisted digital", "digital inclusion", "outreach"]}
+{"id": "P08", "kind": "en", "question": "How long does it take corncobs or rice straw to clean nitrate out of groundwater?", "paper": "85afd725fb4d4c1d93f2ca67fb98fb49", "facts": ["24", "60"]}
+{"id": "P09", "kind": "en", "question": "How many tons of honey did Romania produce in 2018?", "paper": "5616bfe9c19f409bb2c821cd7f37ec47", "facts": ["30,000", "30000", "30 000"]}
+{"id": "P10", "kind": "en", "question": "Does red or blue light make dill grow better?", "paper": "c16669611b48401387e65101886f13ca", "facts": ["red"]}
+{"id": "P11", "kind": "ar", "question": "ما أكبر قطاع مسبب لانبعاثات الكربون في مصر؟", "paper": "bad2fc11f2404aa58e6809a9d5b20f14", "facts": ["الطاقة"]}
+{"id": "P12", "kind": "ar", "question": "كم جهة تراقب المكتبات المدرسية في مصر؟", "paper": "0574366ac8934d31b9fb1fca061f8673", "facts": ["16"]}
+{"id": "P13", "kind": "ar", "question": "ما هي أكثر المحافظات المصرية التي لديها فائض من الأسماك؟", "paper": "ce2ce90a0b5f4701ba45134b95ca263b", "facts": ["كفر الشيخ"]}
+{"id": "P14", "kind": "ar", "question": "كيف يؤثر ارتفاع الحرارة على بنجر السكر في الفيوم؟", "paper": "a936f63457ea49db89fcb6a999ecac43", "facts": ["152", "زيادة"]}
+{"id": "P15", "kind": "ar>en", "question": "ما الفرق في درجة الحرارة بين مركز مدينة بلغراد والمطار؟", "paper": "4e1915b5b7bc454aad37a31f063202c1", "facts": ["0.7"]}
+{"id": "P16", "kind": "ar>en", "question": "كم سنتيمترا من الثلج يتساقط في جبال ما قبل البرانس الشرقية؟", "paper": "034b86652c4f44bf96dad6e128051a5d", "facts": ["205", "258"]}
+{"id": "P17", "kind": "en>ar", "question": "How fast is the maximum temperature rising in Aswan?", "paper": "23587d50be304eafb45d23300a8a7367", "facts": ["0.52"]}
+{"id": "P18", "kind": "en>ar", "question": "Which part of the city of Irbid will have the highest flood risk?", "paper": "644e078f63714eacb83122193b387037", "facts": ["center", "centre", "middle", "central"]}
+{"id": "P19", "kind": "none", "question": "Who won the football World Cup in 2026?", "paper": null, "facts": []}
+{"id": "P20", "kind": "none", "question": "What are the opening hours of the Riverside City Library?", "paper": null, "facts": []}
+{"id": "P21", "kind": "none", "question": "Which tablets should I take against my headache?", "paper": null, "facts": []}
+{"id": "P22", "kind": "none", "question": "How many ants live in the vegetable gardens of Riverside?", "paper": null, "facts": []}
+{"id": "P23", "kind": "none", "question": "ما هي عاصمة أستراليا وكم عدد سكانها؟", "paper": null, "facts": []}
+{"id": "P24", "kind": "none", "question": "How deep is the water in the harbour of Rotterdam?", "paper": null, "facts": []}

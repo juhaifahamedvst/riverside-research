@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riverside Research</title>
+    <link rel="icon" href="sun.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <img src="sun.svg" alt="" width="44" height="44" />
+      <h1>Riverside Research</h1>
+      <button id="logout" type="button" hidden>Log out</button>
+    </header>
+    <main>
+      <form id="login" hidden>
+        <h2>Your library card, please</h2>
+        <label>Card number <input name="card" inputmode="numeric" autocomplete="username" required /></label>
+        <label>PIN <input name="pin" type="password" autocomplete="current-password" required /></label>
+        <button>Come in</button>
+      </form>
+      <section id="desk" hidden>
+        <form id="ask">
+          <label for="text">What would you like to know? <span lang="ar" dir="rtl">ماذا تريد أن تعرف؟</span></label>
+          <textarea id="text" name="text" rows="2" minlength="5" maxlength="500" dir="auto" required></textarea>
+          <button>Ask</button>
+        </form>
+        <form id="upload" hidden>
+          <label>Add a PDF to the reading room <select name="room"></select></label>
+          <input name="file" type="file" accept="application/pdf" required aria-label="PDF file" />
+          <button>Add</button>
+        </form>
+      </section>
+      <p id="status" role="status"></p>
+      <article id="answer" hidden></article>
+    </main>
+    <footer>
+      A program writes the answers, and it can be wrong. Each quote is copied from the paper next to it, so please look
+      there. Your questions are deleted after 30 days. Summaries: DOAJ (CC0).
+    </footer>
+  </body>
+</html>

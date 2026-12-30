@@ -1,0 +1,64 @@
+[project]
+name = "riverside-research"
+version = "1.0.0"
+description = "A research assistant for the readers of the Riverside City Library"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "celery>=5.7.0",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.170.8",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.9.0",
+    "ollama>=0.6.5",
+    "onnxruntime>=1.32.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+    "opentelemetry-sdk>=1.46.2",
+    "pgvector>=0.5.1",
+    "psycopg[binary,pool]>=3.3.11",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "pypdf>=7.4.2",
+    "python-multipart>=0.0.37",
+    "redis>=8.2.1",
+    "tokenizers>=1.0.1",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "fakeredis>=2.42.1",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "types-defusedxml>=0.7.0.20261226",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]  # "S" looks for security mistakes
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"exam/*" = ["S"]
+"scripts/*" = ["S603"]  # they start docker, with words that we wrote ourselves
+"research/*" = ["S101"]  # an assert that helps the type checker
+
+[tool.mypy]
+strict = true
+packages = ["research", "exam"]
+
+[[tool.mypy.overrides]]  # Celery and onnxruntime come without type hints
+module = ["celery.*", "onnxruntime.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "research.tasks"
+disallow_untyped_decorators = false
+
+[tool.pytest]
+testpaths = ["tests"]
+markers = ["stores: needs PostgreSQL and Redis (docker compose up -d --wait)"]

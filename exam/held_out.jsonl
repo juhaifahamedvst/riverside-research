@@ -1,0 +1,24 @@
+{"id": "H01", "kind": "en", "question": "Does the official flood plan of the town of Thann show all the dangerous areas?", "paper": "d51b7fbdd6ff48a98727b27135b0d9ed", "facts": ["no", "error", "omission", "not"]}
+{"id": "H02", "kind": "en", "question": "How often do Latvian farmers spray their potatoes against late blight?", "paper": "89e2bbcb07444927b3d9173c1cc19e04", "facts": ["2 and 4", "2 to 4", "between 2", "2-4", "2–4"]}
+{"id": "H03", "kind": "en", "question": "What happened to the old road bridge in Lillehammer?", "paper": "5754f57ec08b498cb11bc3097a38d29b", "facts": ["bicycle", "pedestrian", "cycl"]}
+{"id": "H04", "kind": "en", "question": "What annoys people in the university library in Florianópolis?", "paper": "8f503b78f8e54b2e9a814dae9052d5d7", "facts": ["light", "noise"]}
+{"id": "H05", "kind": "en", "question": "How much sunlight does a black hail net take away from apple trees?", "paper": "cb916f882eee4ea6acfe0cf07cb4158f", "facts": ["24.8"]}
+{"id": "H06", "kind": "en", "question": "Where do cocoa farmers in Abia State learn about growing cocoa?", "paper": "30f2e9cce84e48c094bee35e36159752", "facts": ["field school"]}
+{"id": "H07", "kind": "en", "question": "How do most catfish farmers in Ibadan get their young fish?", "paper": "bf1d42d9fa82424a916e2571f11d479c", "facts": ["breeder"]}
+{"id": "H08", "kind": "en", "question": "Which sugar is there most of in the juice of female date palms?", "paper": "cd84d5d53a264177b27bc3721329e8b9", "facts": ["sucrose"]}
+{"id": "H09", "kind": "en", "question": "Where in the sea off Zhejiang is the most microplastic?", "paper": "92e592d2f8e6414ab21f417f400b11aa", "facts": ["sanmen"]}
+{"id": "H10", "kind": "en", "question": "How many organic beekeepers are there in Turkey?", "paper": "5e29932333704585b6b3225c42bc5a8b", "facts": ["249"]}
+{"id": "H11", "kind": "ar", "question": "هل تربية نحل العسل في بابل تعتمد فقط على الأراضي الزراعية؟", "paper": "308d54e19f154673af2617c086427b03", "facts": ["ليست", "لا", "أخرى"]}
+{"id": "H12", "kind": "ar", "question": "هل الاستثمار في معاصر الزيتون نصف الآلية في مطروح مربح؟", "paper": "158122a5806746e6a3e82fae3198aa07", "facts": ["نعم", "جدوى", "مربح", "16"]}
+{"id": "H13", "kind": "ar", "question": "ما نسبة استخدام خدمة الإعارة الذاتية في مكتبة الجامعة الأمريكية بالقاهرة؟", "paper": "0cbab5732b2e4c09b017afd5a879e709", "facts": ["72.1"]}
+{"id": "H14", "kind": "ar", "question": "ما أنواع التلوث التي تسببها المولدات الكهربائية في بغداد؟", "paper": "1cdc326a4c7348c69052e3d67746aa51", "facts": ["الهواء", "الضوضائي"]}
+{"id": "H15", "kind": "ar>en", "question": "كم شخصا مات في فيضان بحيرة جيترو الجليدية عام 1818؟", "paper": "8af063c33d484ee88dd860064ab6a254", "facts": ["34"]}
+{"id": "H16", "kind": "ar>en", "question": "كم نوعا من النمل وجد الباحثون في حدائق الخضروات في آن أربور؟", "paper": "e75d91d615804d54aa3280cc7dea0e2a", "facts": ["19"]}
+{"id": "H17", "kind": "en>ar", "question": "Do school librarians in Egypt think that inspections help them?", "paper": "0574366ac8934d31b9fb1fca061f8673", "facts": ["71.3", "28.7", "not", "no"]}
+{"id": "H18", "kind": "en>ar", "question": "How much sugar beet did farmers in Fayoum lose for each feddan in 2025 because of the climate?", "paper": "a936f63457ea49db89fcb6a999ecac43", "facts": ["1.27"]}
+{"id": "H19", "kind": "none", "question": "What does a litre of petrol cost today?", "paper": null, "facts": []}
+{"id": "H20", "kind": "none", "question": "Which books by Agatha Christie do you have on the shelf?", "paper": null, "facts": []}
+{"id": "H21", "kind": "none", "question": "Is my neighbour allowed to cut down my tree?", "paper": null, "facts": []}
+{"id": "H22", "kind": "none", "question": "How many people died when the glacier lake at Giétro broke in 1918?", "paper": null, "facts": []}
+{"id": "H23", "kind": "none", "question": "متى تفتح المكتبة يوم الجمعة؟", "paper": null, "facts": []}
+{"id": "H24", "kind": "none", "question": "Who invented the telephone?", "paper": null, "facts": []}

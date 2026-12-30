@@ -1,0 +1,112 @@
+# The library's server. Start it with scripts/deploy.py, not by hand.
+name: riverside-prod
+
+x-program: &program
+  image: ${IMAGE:?scripts/deploy.py sets this}
+  init: true # so that a program hears "please stop" from its first second on (Chapter 85)
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [inside]
+  volumes: ["uploads:/app/data", "traces:/app/traces"]
+  depends_on: { migrate: { condition: service_completed_successfully } }
+
+x-stores: &stores { DB_HOST: db, DB_PORT: "5432", REDIS_URL: "redis://redis:6379/0" }
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg19-trixie
+    environment: { POSTGRES_PASSWORD: "${OWNER_PASSWORD}", POSTGRES_DB: research }
+    volumes: ["papers:/var/lib/postgresql"]
+    networks: [inside]
+    shm_size: 1g
+    stop_grace_period: 60s
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "research"]
+      interval: 5s
+
+  redis:
+    image: redis:8.12.2
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: ["line:/data"]
+    networks: [inside]
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s }
+
+  model:
+    image: ollama/ollama:0.40.26
+    environment: { OLLAMA_KEEP_ALIVE: "-1", OLLAMA_NUM_PARALLEL: "1" }
+    volumes: ["models:/root/.ollama"]
+    networks: [inside]
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "ollama", "list"], interval: 10s }
+
+  fetch-model: # once:  docker compose -f compose.prod.yaml run --rm fetch-model
+    image: ollama/ollama:0.40.26
+    profiles: [setup]
+    entrypoint: ["sh", "-c", "ollama serve & sleep 3; ollama pull qwen3:4b-instruct"]
+    volumes: ["models:/root/.ollama"]
+    networks: [outside]
+
+  migrate: # runs first and ends. Only this one knows the owner's password
+    image: ${IMAGE}
+    command: ["python", "-m", "research.migrate"]
+    environment:
+      <<: *stores
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
+      DOOR_PASSWORD: ${DOOR_PASSWORD}
+      HELPER_PASSWORD: ${HELPER_PASSWORD}
+      NIGHT_PASSWORD: ${NIGHT_PASSWORD}
+    networks: [inside]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+  door:
+    <<: *program
+    environment: { <<: *stores, DOOR_PASSWORD: "${DOOR_PASSWORD}", SECRET: "${SECRET}" }
+    ports: ["127.0.0.1:8087:8000"]
+    networks: [inside, outside]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      start_period: 20s
+
+  people: # answers questions and reads uploads
+    <<: *program
+    command: ["celery", "-A", "research.tasks", "worker", "-Q", "people", "-c", "1", "-n", "people@%h", "-l", "INFO"]
+    environment:
+      <<: *stores
+      HELPER_PASSWORD: ${HELPER_PASSWORD}
+      NIGHT_PASSWORD: ${NIGHT_PASSWORD}
+      MODEL_HOST: http://model:11434
+    stop_grace_period: 200s # longer than the longest answer
+
+  night: # gives new papers their vectors
+    <<: *program
+    command: ["celery", "-A", "research.tasks", "worker", "-Q", "night", "-c", "1", "-n", "night@%h", "-l", "INFO"]
+    environment: { <<: *stores, NIGHT_PASSWORD: "${NIGHT_PASSWORD}", EMBED_THREADS: "2" }
+    stop_grace_period: 60s
+
+  clock: # exactly one of these
+    <<: *program
+    command: ["celery", "-A", "research.tasks", "beat", "-s", "/tmp/clock", "-l", "INFO"]
+    environment: *stores
+
+  tunnel: # a public address for a demonstration:  docker compose -f compose.prod.yaml up tunnel
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [public]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://door:8000"]
+    networks: [outside]
+
+networks:
+  inside: { internal: true } # no way out to the internet, and no way in
+  outside:
+
+volumes:
+  papers:
+  line:
+  models:
+  uploads:
+  traces:

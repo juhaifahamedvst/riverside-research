@@ -1,0 +1,24 @@
+# For developing: only the two stores. The programs run on your PC.  docker compose up -d --wait
+name: riverside
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg19-trixie
+    environment: { POSTGRES_PASSWORD: "${OWNER_PASSWORD}", POSTGRES_DB: research }
+    ports: ["127.0.0.1:5486:5432"]
+    volumes: ["papers:/var/lib/postgresql"]
+    shm_size: 1g # building the search index needs it
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "research"]
+      interval: 2s
+
+  redis:
+    image: redis:8.12.2
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:6386:6379"]
+    volumes: ["line:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s }
+
+volumes:
+  papers:
+  line:
