@@ -5,6 +5,8 @@ import pytest
 
 from research import load, tasks
 from research.clean import Paper
+from research.migrate import migrate
+from tests.conftest import empty_database
 
 pytestmark = pytest.mark.stores
 
@@ -21,6 +23,17 @@ def papers(count: int, ending: str = "") -> list[Paper]:
 def left(db: psycopg.Connection) -> int:
     row = db.execute("SELECT count(*) FROM pieces WHERE embedding IS NULL").fetchone()
     return row[0] if row else -1
+
+
+def test_the_first_day_in_its_real_order():
+    """First the tables, then the papers, and the search index only at the end."""
+    owner = empty_database("research_first_day")
+    assert migrate(owner, last=3)[-1] == "003_rare_words.sql"
+    with psycopg.connect(owner, autocommit=True) as db:
+        load.load(db, papers(5))
+        load.count_words(db)
+    assert migrate(owner) == ["004_search_index.sql"]
+    assert migrate(owner) == []
 
 
 def test_loading_twice_changes_nothing(stores: psycopg.Connection):

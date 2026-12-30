@@ -44,12 +44,17 @@ def pretend_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         monkeypatch.setattr(module, "embedder", lambda: PretendEmbedder())
 
 
-@pytest.fixture(scope="session")
-def fresh_database() -> str:
+def empty_database(name: str) -> str:
     owner = settings().database("owner")
     with psycopg.connect(owner.replace("research_test", "postgres"), autocommit=True) as db:
-        db.execute("DROP DATABASE IF EXISTS research_test WITH (FORCE)")
-        db.execute("CREATE DATABASE research_test")
+        db.execute(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+        db.execute(f"CREATE DATABASE {name}")
+    return owner.replace("research_test", name)
+
+
+@pytest.fixture(scope="session")
+def fresh_database() -> str:
+    owner = empty_database("research_test")
     migrate(owner)
     return owner
 

@@ -27,7 +27,7 @@ You need Docker, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.co
 uv sync
 uv run python scripts/make_env.py
 docker compose up -d --wait
-uv run python -m research.migrate 2
+uv run python -m research.migrate 3
 uv run python -m exam.small_library
 uv run python -m research.migrate
 uv run python -m research.answer "How much cooler is it inside a city forest?"

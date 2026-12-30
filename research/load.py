@@ -78,7 +78,7 @@ def pick(folder: Path, wanted: int) -> list[Paper]:
 
 
 def count_words(db: psycopg.Connection[Any]) -> None:
-    """In how many pieces does each word stand? The search asks for that (004_rare_words.sql)."""
+    """In how many pieces does each word stand? The search asks for that (003_rare_words.sql)."""
     with db.transaction():
         db.execute("DELETE FROM word_counts")
         db.execute(COUNT)

@@ -1,7 +1,7 @@
 """Bring the database up to date: run each numbered file in migrations/ once, in order.
 
 uv run python -m research.migrate          all of them
-uv run python -m research.migrate 2        only up to number 2 (before the first big load)
+uv run python -m research.migrate 3        only up to number 3: before the first big load
 """
 
 import sys

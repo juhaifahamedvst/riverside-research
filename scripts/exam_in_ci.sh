@@ -19,7 +19,7 @@ in_the_box() {
     -e OWNER_PASSWORD=ci -e DOOR_PASSWORD=ci-door -e HELPER_PASSWORD=ci-helper -e NIGHT_PASSWORD=ci-night \
     "$IMAGE" python -m "$@"
 }
-in_the_box research.migrate 2
+in_the_box research.migrate 3
 in_the_box exam.small_library
 in_the_box research.migrate
 if [ "$1" = attacks ]; then
