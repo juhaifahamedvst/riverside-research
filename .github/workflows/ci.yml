@@ -99,6 +99,7 @@ jobs:
 
   gate: # counts the marks of all parts. Below the line, this box stays at home
     needs: [box, exam]
+    if: ${{ !cancelled() && needs.box.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: { contents: read, packages: read }

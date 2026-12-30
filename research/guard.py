@@ -10,6 +10,8 @@ from research.settings import settings
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 THOUSANDS = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?")
+WORD = re.compile(r"\d+|[^\W\d]+")
+TINY = {"a", "an", "the", "of", "and", "that", "و"}
 WEB = re.compile(r"https?:|www\.|[\w.+-]+@[\w-]+\.\w", re.IGNORECASE)
 PRIVATE = [  # what readers sometimes type into a search box, and what no log should keep
     (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "<email>"),
@@ -36,7 +38,7 @@ def plain(text: str) -> str:
 
     A number is a word of its own. In Arabic, "by 152" is often written as one word.
     """
-    return " ".join(re.findall(r"\d+|[^\W\d]+", spell(text).casefold().translate(ARABIC_DIGITS)))
+    return " ".join(WORD.findall(spell(text).casefold().translate(ARABIC_DIGITS)))
 
 
 def numbers(text: str) -> set[Decimal]:
@@ -49,18 +51,35 @@ def numbers(text: str) -> set[Decimal]:
     }
 
 
-def problem(question: str, answer: str, quotes: list[tuple[int, str]], given: list[str]) -> str:
-    """Why this answer mustn't go out, or "" if it may. `given` are the texts the model read."""
+def original(copied: str, text: str) -> str:
+    """The paper's own words for this quote, or "" if they aren't there.
+
+    A model that copies twenty words sometimes forgets a "the". So we look for the place, and show
+    what stands in the paper, never the copy. Only tiny words may differ. All others must be there,
+    in the same order: "four metres" and "nine metres" are also just one word apart.
+    """
+    places = [(plain(place[0]), place.start(), place.end()) for place in WORD.finditer(text)]
+    solid = [number for number, (word, _, _) in enumerate(places) if word not in TINY]
+    words = [places[number][0] for number in solid]
+    wanted = [word for word in plain(copied).split() if word not in TINY]
+    for start in range(len(words) - len(wanted) + 1 if wanted else 0):
+        if words[start : start + len(wanted)] == wanted:
+            first, last = solid[start], solid[start + len(wanted) - 1]
+            if first and places[first - 1][0] in TINY:  # "The highest ...", not only "highest ..."
+                first -= 1
+            return text[places[first][1] : places[last][2]]
+    return ""
+
+
+def problem(question: str, answer: str, quotes: list[str]) -> str:
+    """Why this answer mustn't go out, or "" if it may. `quotes` are the paper's own words."""
     if not quotes:
         return "no quote"
-    for source, words in quotes:
-        if not 1 <= source <= len(given):
-            return f"there's no source {source}"
-        if len(plain(words).split()) < 3:
-            return "a quote that's too short to prove anything"
-        if plain(words) not in plain(given[source - 1]):
-            return f"a quote that isn't in source {source}"
-    known = numbers(question).union(*(numbers(words) for _, words in quotes))
+    if "" in quotes:
+        return "a quote that isn't in the text"
+    if any(len(plain(words).split()) < 3 for words in quotes):
+        return "a quote that's too short to prove anything"
+    known = numbers(question).union(*map(numbers, quotes))
     known |= {abs(a - b) for a in known for b in known}  # "1.6 degrees cooler" is fine, too
     if strange := numbers(answer) - known:
         return f"a number without a proof: {', '.join(map(str, sorted(strange)))}"

@@ -76,9 +76,11 @@ def write(question: str, papers: list[Found]) -> tuple[Draft | None, str, str]:
         return None, f"no usable answer ({reply.done_reason})", raw
     if not draft.reply.strip():
         return None, "the model found nothing in the texts", raw
-    quotes = [(quote.source, quote.words) for quote in draft.proof]
-    given = [f"{paper.title}\n{paper.text}" for paper in papers]
-    trouble = guard.problem(question, draft.reply, quotes, given)
+    for quote in draft.proof:  # from here on, these are the paper's own words
+        real = 1 <= quote.source <= len(papers)
+        paper = papers[quote.source - 1] if real else None
+        quote.words = guard.original(quote.words, f"{paper.title}\n{paper.text}") if paper else ""
+    trouble = guard.problem(question, draft.reply, [quote.words for quote in draft.proof])
     return (None, trouble, raw) if trouble else (draft, "", raw)
 
 
