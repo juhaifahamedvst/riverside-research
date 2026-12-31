@@ -6,9 +6,10 @@ uv run celery -A research.tasks call research.tasks.plan_night
 """
 
 from math import ceil
+from typing import Any
 
 from celery import Celery
-from celery.signals import worker_init
+from celery.signals import worker_init, worker_ready
 from celery.utils.log import get_task_logger
 from pgvector import HalfVector
 
@@ -58,6 +59,29 @@ def warm_up(**_: object) -> None:
         row = db.execute("SELECT value FROM facts WHERE name = 'embedding model'").fetchone()
     if row and row["value"] != NAME:
         raise SystemExit(f"the vectors come from {row['value']}, but this program has {NAME}")
+
+
+@worker_ready.connect
+def nobody_is_forgotten(sender: Any, **_: object) -> None:
+    """After a power cut, the questions still wait, but their worker is gone, and nobody knows it.
+
+    So a new worker for people asks the table: who hasn't got an answer yet? If a job comes twice
+    because of that, it does no harm: the second one sees that it's done.
+    """
+    if sender.hostname.startswith("people"):
+        log.info("%s were waiting", again())
+
+
+def again() -> int:
+    with pool("helper").connection() as db:
+        questions = db.execute("SELECT ticket FROM questions WHERE state = 'waiting'").fetchall()
+    with pool("night").connection() as db:
+        papers = db.execute("SELECT id FROM papers WHERE state = 'reading'").fetchall()
+    for row in questions:
+        answer_question.delay(row["ticket"])
+    for row in papers:
+        read_upload.delay(row["id"])
+    return len(questions) + len(papers)
 
 
 def embed_some(most: int = BATCH) -> int:

@@ -94,6 +94,20 @@ def test_a_model_that_sleeps_is_no_dead_end(web: TestClient, stores, monkeypatch
     assert result["papers"][0]["title"] == "Floods"
 
 
+def test_a_power_cut_in_the_middle_of_a_question(web: TestClient, stores, monkeypatch):
+    put(stores, "Floods", "In 1911, the river rose by four metres in a single night.")
+    quote = {"source": 1, "words": "the river rose by four metres"}
+    model_says(monkeypatch, "It rose by four metres.", quote)
+    enter(web)
+    with monkeypatch.context() as dark:  # the job is taken, and then the light goes out
+        dark.setattr(answer, "work_on", lambda _: None)
+        ticket = web.post("/questions", json={"text": "How much did it rise?"}).json()["ticket"]
+    assert web.get(f"/questions/{ticket}").json()["state"] == "waiting"
+    assert tasks.again() == 1
+    assert web.get(f"/questions/{ticket}").json()["answer"] == "It rose by four metres."
+    assert tasks.again() == 0
+
+
 def test_somebody_elses_ticket_does_not_exist(web: TestClient, monkeypatch):
     model_says(monkeypatch)
     enter(web)
