@@ -22,6 +22,13 @@ def test_the_big_model_only_gets_the_sentences_that_fit():
     assert len(short) < len(text)
 
 
+def test_a_text_without_full_stops_gets_shorter_too():
+    text = " ".join(["the birds sing in the trees"] * 40) + " the river rose by four metres"
+    short = best_sentences("How much did the river rise?", text)
+    assert "the river rose by four metres" in short
+    assert len(short.split()) <= 90
+
+
 def seen(question: str, rooms: list[str]) -> list[str]:
     with pool("helper").connection() as db:
         as_reader(db, rooms)

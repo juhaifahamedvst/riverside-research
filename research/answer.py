@@ -8,6 +8,7 @@ import html
 import json
 import time
 from dataclasses import asdict
+from itertools import batched
 from typing import Any
 
 import httpx
@@ -32,6 +33,7 @@ First the proof: find the words that answer the question, and copy them letter f
 language of the text. One quote is enough, two at most.
 Then the reply, in the language of the question. Say only what your quotes say.
 If no text answers the question, write {"proof": [], "reply": ""}. That's a good answer, too."""
+LONGEST = 30  # words in a sentence. After that, it's cut
 KEEP = 3  # sentences from each text. Two, three, four or all: the exam sees no difference
 OPTIONS = {"temperature": 0, "seed": 86, "num_ctx": 8192, "num_predict": 400}
 
@@ -51,8 +53,14 @@ def best_sentences(question: str, text: str) -> str:
     """The small model reads first, so that the big one has less to read.
 
     From each text, we keep the sentences that are closest to the question, in their old order.
+    Many Arabic summaries have hardly any full stops. So a long sentence is cut, too, or an Arabic
+    reader would wait twice as long as an English one.
     """
-    sentences = [one for one in SENTENCE.split(text) if one.strip()]
+    sentences = [
+        " ".join(some)
+        for one in SENTENCE.split(text)
+        for some in batched(one.split(), LONGEST, strict=False)
+    ]
     if len(sentences) <= KEEP:
         return text
     near = embedder().passages(sentences) @ embedder().question(question)
