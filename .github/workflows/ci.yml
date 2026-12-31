@@ -66,8 +66,17 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
           build-args: VERSION=${{ github.sha }}
+          provenance: false # its record holds the whole GitHub event, with the email address of whoever pushed
           cache-from: type=gha
           cache-to: type=gha,mode=max
+        env: { DOCKER_BUILD_RECORD_UPLOAD: "false" } # the same record as a file, for everybody
+      - name: Is there an email address in the image's papers?
+        if: github.event_name != 'pull_request'
+        env: { IMAGE: "ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}" }
+        run: |
+          docker buildx imagetools inspect "$IMAGE" --format '{{ json .Provenance }}' > papers.json
+          if grep -qE '@[A-Za-z0-9-]+[.][A-Za-z]' papers.json; then echo "yes, there is"; exit 1; fi
+          echo "no ($(wc -c < papers.json) bytes of papers)"
 
   exam: # the real model answers real questions, on nine computers side by side
     if: github.event_name != 'pull_request'
