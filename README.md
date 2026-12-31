@@ -2,6 +2,8 @@
 
 A reader asks in English or Arabic, and gets a short answer with its proof from 40,000 research papers.
 
+![The page with an answer and its quote](docs/page.png)
+
 ## How good is it?
 
 | | practice | sealed, opened once |
@@ -29,7 +31,9 @@ reader -> door (FastAPI) -> line (Redis) -> worker (Celery) -> PostgreSQL: words
 ```
 
 The answer only comes if code can prove it. Otherwise, the reader gets the five papers that fit best.
-Each question leaves a trace.
+Each question leaves a trace, without the texts and without a name:
+
+![A trace with its three steps](docs/trace.png)
 
 
 ## Start it
