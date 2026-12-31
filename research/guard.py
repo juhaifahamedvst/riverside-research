@@ -77,7 +77,8 @@ def problem(question: str, answer: str, quotes: list[str]) -> str:
         return "no quote"
     if "" in quotes:
         return "a quote that isn't in the text"
-    if any(len(plain(words).split()) < 3 for words in quotes):
+    # Arabic glues "the", "and" and "by" to the next word, so there, two words are enough
+    if any(len(plain(words).split()) < (2 if language(words) == "ar" else 3) for words in quotes):
         return "a quote that's too short to prove anything"
     known = numbers(question).union(*map(numbers, quotes))
     known |= {abs(a - b) for a in known for b in known}  # "1.6 degrees cooler" is fine, too

@@ -82,6 +82,12 @@ def test_numbers_from_all_over_the_world():
     }
 
 
+def test_two_arabic_words_say_as_much_as_three_english_ones():
+    answer = "The centre of the city has the highest risk."
+    assert problem("Where is the highest risk?", answer, ["وسط المدينة"]) == ""
+    assert "too short" in problem("Where is the highest risk?", answer, ["the centre"])
+
+
 def test_arabic_digits_count_as_numbers():
     quote = "زادت كمية الأمطار في المدينة بنسبة 12 في المئة"
     assert problem("كم زادت الأمطار؟", "زادت الأمطار بنسبة ١٢ في المئة", [quote]) == ""

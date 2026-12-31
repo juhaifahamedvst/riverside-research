@@ -17,6 +17,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from research import guard, watch
 from research.db import pool
+from research.embed import embedder
+from research.load import SENTENCE
 from research.search import Found, as_reader, search
 from research.settings import settings
 
@@ -30,6 +32,7 @@ First the proof: find the words that answer the question, and copy them letter f
 language of the text. One quote is enough, two at most.
 Then the reply, in the language of the question. Say only what your quotes say.
 If no text answers the question, write {"proof": [], "reply": ""}. That's a good answer, too."""
+KEEP = 3  # sentences from each text. Two, three, four or all: the exam sees no difference
 OPTIONS = {"temperature": 0, "seed": 86, "num_ctx": 8192, "num_predict": 400}
 
 
@@ -44,10 +47,23 @@ class Draft(BaseModel):
     reply: str
 
 
+def best_sentences(question: str, text: str) -> str:
+    """The small model reads first, so that the big one has less to read.
+
+    From each text, we keep the sentences that are closest to the question, in their old order.
+    """
+    sentences = [one for one in SENTENCE.split(text) if one.strip()]
+    if len(sentences) <= KEEP:
+        return text
+    near = embedder().passages(sentences) @ embedder().question(question)
+    kept = sorted(sorted(range(len(sentences)), key=lambda n: -near[n])[:KEEP])
+    return " ".join(sentences[n] for n in kept)
+
+
 def prompt(question: str, papers: list[Found]) -> str:
     texts = "\n".join(
         f'<text number="{number}">\n{html.escape(paper.title, quote=False)}\n'
-        f"{html.escape(paper.text, quote=False)}\n</text>"
+        f"{html.escape(best_sentences(question, paper.text), quote=False)}\n</text>"
         for number, paper in enumerate(papers, start=1)
     )
     return f"{texts}\n\nQuestion: {html.escape(question, quote=False)}"
@@ -55,6 +71,7 @@ def prompt(question: str, papers: list[Found]) -> str:
 
 def write(question: str, papers: list[Found]) -> tuple[Draft | None, str, str]:
     """Out come a draft that has passed all checks (or None), the reason, and the raw text."""
+    threads = settings().model_threads
     with watch.step("write") as step:
         try:
             reply = Client(settings().model_host, timeout=180).chat(
@@ -64,7 +81,7 @@ def write(question: str, papers: list[Found]) -> tuple[Draft | None, str, str]:
                     {"role": "user", "content": prompt(question, papers)},
                 ],
                 format=Draft.model_json_schema(),
-                options=OPTIONS,
+                options=OPTIONS | ({"num_thread": threads} if threads else {}),
             )
         except (httpx.HTTPError, ResponseError, ConnectionError) as error:  # slow, or not there
             return None, f"no answer from the model ({type(error).__name__})", ""

@@ -1,6 +1,7 @@
 import psycopg
 import pytest
 
+from research.answer import best_sentences
 from research.db import pool
 from research.load import count_words
 from research.search import BY_WORDS, as_reader, ask_for, search, together
@@ -9,6 +10,16 @@ from tests.conftest import put
 
 def test_good_in_both_lists_beats_first_in_one():
     assert together([[1, 2, 3], [9, 2, 8]])[:2] == [2, 1]
+
+
+def test_the_big_model_only_gets_the_sentences_that_fit():
+    text = (
+        "Cows eat grass. The flood was in 1911. It rained. Birds sing. The river rose. Eggs fell."
+    )
+    short = best_sentences("How high was the river in the flood?", text)
+    assert "The river rose." in short and "The flood was in 1911." in short
+    assert short.index("flood") < short.index("river")  # still in the old order
+    assert len(short) < len(text)
 
 
 def seen(question: str, rooms: list[str]) -> list[str]:

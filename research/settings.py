@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://127.0.0.1:6386/0"
     model_host: str = "http://127.0.0.1:11434"
     model: str = "qwen3:4b-instruct"
+    model_threads: int = 0  # 0: Ollama decides. Try the number of logical cores, and measure
     secret: SecretStr = SecretStr("")  # signs the login cookies and makes the pseudonyms
     secure_cookie: bool = True  # false only for http://127.0.0.1
     questions_per_hour: int = 20

@@ -80,6 +80,7 @@ services:
       HELPER_PASSWORD: ${HELPER_PASSWORD}
       NIGHT_PASSWORD: ${NIGHT_PASSWORD}
       MODEL_HOST: http://model:11434
+      MODEL_THREADS: ${MODEL_THREADS:-0}
     stop_grace_period: 200s # longer than the longest answer
 
   night: # gives new papers their vectors

@@ -15,7 +15,7 @@ os.environ["REDIS_URL"] = os.environ.get("TEST_REDIS_URL", "redis://127.0.0.1:63
 os.environ["SECRET"] = "only-for-tests-only-for-tests-only-for-tests"
 os.environ["SECURE_COOKIE"] = "false"
 
-from research import load, search, tasks, uploads, watch
+from research import answer, load, search, tasks, uploads, watch
 from research.migrate import migrate
 from research.settings import settings
 
@@ -40,7 +40,7 @@ class PretendEmbedder:
 @pytest.fixture(autouse=True)
 def pretend_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(watch, "FILE", tmp_path / "traces" / "test.jsonl")
-    for module in (load, search, tasks, uploads):
+    for module in (answer, load, search, tasks, uploads):
         monkeypatch.setattr(module, "embedder", lambda: PretendEmbedder())
 
 
