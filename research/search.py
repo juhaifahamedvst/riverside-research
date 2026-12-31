@@ -111,4 +111,4 @@ if __name__ == "__main__":
     with pool("helper").connection() as db:
         as_reader(db, [])
         for number, one in enumerate(search(db, " ".join(sys.argv[1:])), start=1):
-            print(f"{number}. {one.title} ({one.year})")
+            print(f"{number}. {one.title} ({one.year or 'no year'})")
