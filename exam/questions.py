@@ -1,7 +1,7 @@
 """The exam questions. Each one was written by hand, from a paper that somebody had read.
 
 practice.jsonl: look at these as often as you like, and improve the program with them.
-held_out.jsonl: only for the end. Whoever tunes with these is cheating himself.
+held_out.jsonl: only for the end. Whoever tunes with these only cheats themselves.
 """
 
 import json

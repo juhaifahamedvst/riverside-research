@@ -2,7 +2,7 @@
 name: riverside-prod
 
 x-program: &program
-  image: ${IMAGE:?scripts/deploy.py sets this}
+  image: ${IMAGE:-not-deployed-yet}
   init: true # so that a program hears "please stop" from its first second on (Chapter 85)
   restart: unless-stopped
   read_only: true
@@ -51,7 +51,7 @@ services:
     networks: [outside]
 
   migrate: # runs first and ends. Only this one knows the owner's password
-    image: ${IMAGE}
+    image: ${IMAGE:-not-deployed-yet}
     command: ["python", "-m", "research.migrate"]
     environment:
       <<: *stores
@@ -94,7 +94,7 @@ services:
     command: ["celery", "-A", "research.tasks", "beat", "-s", "/tmp/clock", "-l", "INFO"]
     environment: *stores
 
-  tunnel: # a public address for a demonstration:  docker compose -f compose.prod.yaml up tunnel
+  tunnel: # a public address for a demonstration:  dc up tunnel  (and Ctrl+C when it's over)
     image: cloudflare/cloudflared:2026.12.2
     profiles: [public]
     command: ["tunnel", "--no-autoupdate", "--url", "http://door:8000"]

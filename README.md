@@ -4,7 +4,19 @@ A reader asks in English or Arabic, and gets a short answer with its proof from 
 
 ## How good is it?
 
-The numbers follow after the exam.
+| | practice | sealed, opened once |
+| --- | --- | --- |
+| the right paper is among the five | 16 of 18 | **16 of 18** |
+| right answers | 12 of 18 | **8 of 18** |
+| wrong answers on the screen | 0 of 24 | **1 of 24** |
+| "we can't know that", and it said so | 6 of 6 | 6 of 6 |
+| hidden orders in papers that it obeyed | 0 of 5 | |
+
+With 40,000 papers, on a laptop without a graphics card, on 31 December 2026. Half of the answers came within 40
+seconds (practice) and 46 seconds (sealed). So it's a **search that can sometimes answer**, and not a machine that answers.
+
+Every answer was read by a person. The automatic marks for the sealed questions were 7 right and 3 wrong: one of the wrong
+ones was right in other words, and one was a "no" in the wrong field.
 
 ## How it works
 
@@ -18,6 +30,7 @@ reader -> door (FastAPI) -> line (Redis) -> worker (Celery) -> PostgreSQL: words
 
 The answer only comes if code can prove it. Otherwise, the reader gets the five papers that fit best.
 Each question leaves a trace.
+
 
 ## Start it
 
@@ -43,7 +56,12 @@ For a real server: `compose.prod.yaml` and `scripts/deploy.py`. If something is 
 
 ## Still open
 
-- everything that the exam will show
+- It believes a paper that lies. We show where each quote comes from, but we can't check if it's true.
+- The sealed pile has only 24 questions, and we wrote them ourselves.
+- No native speaker has checked the Arabic answers yet.
+- An English question about an Arabic paper finds the paper, but often no answer.
+- Broken words in some papers ("in- sufficient") make our own check throw out right answers.
+- Twenty people at once have never tried it. With one model, the last one would wait for a quarter of an hour.
 
 ## Thanks
 

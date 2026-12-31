@@ -5,7 +5,6 @@ uv run python scripts/deploy.py --back
 """
 
 import json
-import os
 import re
 import subprocess
 import sys
@@ -16,13 +15,15 @@ from pathlib import Path
 
 LOG = Path("releases.jsonl")  # which box ran from when on. The last line is the one that's running
 DOOR = "http://127.0.0.1:8087/health"
+NOW = Path("release.env")  # the image that's running, for everybody who works on the server
 COMPOSE = ["docker", "compose", "-f", "compose.prod.yaml"]
+COMPOSE += ["--env-file", ".env", "--env-file", str(NOW)]
 
 
 def start(image: str) -> bool:
     """True if all programs are healthy, and the door says so, too."""
-    here = os.environ | {"IMAGE": image}
-    if subprocess.run([*COMPOSE, "up", "-d", "--wait", "--quiet-pull"], env=here).returncode:
+    NOW.write_text(f"IMAGE={image}\n", encoding="utf-8")
+    if subprocess.run([*COMPOSE, "up", "-d", "--wait", "--quiet-pull"]).returncode:
         return False
     with urllib.request.urlopen(DOOR, timeout=5) as answer:
         print("the door says", answer.read().decode())

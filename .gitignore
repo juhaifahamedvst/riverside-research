@@ -5,6 +5,8 @@ data/
 *.token
 traces/
 backups/
+release.env
+releases.jsonl
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
